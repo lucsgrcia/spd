@@ -1,0 +1,22 @@
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} %-5level [%logger{0}] %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- logs das rotas (.log() do Camel usam o id da rota como nome do logger) ficam em INFO -->
+    <logger name="org.apache.camel" level="WARN"/>
+    <logger name="org.apache.camel.impl.engine.AbstractCamelContext" level="INFO"/>
+    <logger name="com.j256.ormlite" level="WARN"/>
+    <logger name="org.mongodb" level="WARN"/>
+    <logger name="dev.morphia" level="WARN"/>
+    <logger name="io.lettuce" level="WARN"/>
+    <logger name="io.netty" level="WARN"/>
+    <logger name="reactor" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

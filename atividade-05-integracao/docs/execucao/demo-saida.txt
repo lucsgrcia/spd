@@ -1,0 +1,75 @@
+
+==================================================================
+1. Vendas (ORM/SQLite) cadastra um cliente
+==================================================================
+20:08:24.683 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): CREATE Cliente#1 (origem VENDAS, evento e334572c-7cab-4f3f-a6d1-ba89e9454711)
+[VENDAS] Cliente criado: Cliente{id=1, nome='Maria Clara Souza', cpf=529.982.247-25, nascimento=15/03/1990, email=Maria@Exemplo.com, telefone=(62) 99876-5432, ativo=true}
+--- CRM (ODM/MongoDB) depois da integração:
+[CRM] 1 contato(s) na coleção 'contatos' (MongoDB):
+  Contato{id=6b0f536876bbf972849dd2bb, nome=Maria / Clara Souza, documento=52998224725, nascimento=1990-03-15, emails=[maria@exemplo.com], telefones=[+5562998765432], status=ATIVO, interacoes=0}
+--- documento no MongoDB:
+{"id":"6b0f536876bbf972849dd2bb","nome":{"primeiro":"Maria","sobrenome":"Clara Souza"},"documento":"52998224725","nascimento":"1990-03-15","emails":["maria@exemplo.com"],"telefones":["+5562998765432"],"status":"ATIVO","interacoes":[]}
+
+==================================================================
+2. CRM (ODM/MongoDB) cadastra um contato
+==================================================================
+20:08:33.935 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): CREATE Contato#6b0f537135fa1d4da2a0051c (origem CRM, evento e1611c6d-6a79-45ee-88ef-350a2c7283fe)
+[CRM] Contato criado: Contato{id=6b0f537135fa1d4da2a0051c, nome=João Pedro / Lima, documento=11144477735, nascimento=1985-07-02, emails=[joao@exemplo.com], telefones=[+556232011234], status=ATIVO, interacoes=0}
+--- Vendas (ORM/SQLite) depois da integração:
+[VENDAS] 2 cliente(s) na tabela 'clientes' (SQLite):
+  Cliente{id=1, nome='Maria Clara Souza', cpf=529.982.247-25, nascimento=15/03/1990, email=Maria@Exemplo.com, telefone=(62) 99876-5432, ativo=true}
+  Cliente{id=2, nome='João Pedro Lima', cpf=111.444.777-35, nascimento=02/07/1985, email=joao@exemplo.com, telefone=(62) 3201-1234, ativo=true}
+
+==================================================================
+3. CRM registra uma interação (dado exclusivo do CRM: nada muda no Vendas)
+==================================================================
+20:08:42.001 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): UPDATE Contato#6b0f536876bbf972849dd2bb (origem CRM, evento fa2c0a50-064e-4355-aff7-450e451ad8dd)
+[CRM] Interação registrada: Contato{id=6b0f536876bbf972849dd2bb, nome=Maria / Clara Souza, documento=52998224725, nascimento=1990-03-15, emails=[maria@exemplo.com], telefones=[+5562998765432], status=ATIVO, interacoes=1}
+
+==================================================================
+4. Vendas atualiza e-mail e telefone da Maria
+==================================================================
+20:08:45.794 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): UPDATE Cliente#1 (origem VENDAS, evento 79aff117-b11e-4fef-aeb9-35f0d0bf48b8)
+[VENDAS] Cliente atualizado: Cliente{id=1, nome='Maria Clara Souza', cpf=529.982.247-25, nascimento=15/03/1990, email=maria.souza@exemplo.com, telefone=(62) 98888-1111, ativo=true}
+--- documento no MongoDB (e-mail/telefone atualizados, interação preservada):
+{"id":"6b0f536876bbf972849dd2bb","nome":{"primeiro":"Maria","sobrenome":"Clara Souza"},"documento":"52998224725","nascimento":"1990-03-15","emails":["maria.souza@exemplo.com"],"telefones":["+5562988881111"],"status":"ATIVO","interacoes":[{"quando":"2026-12-01T20:08:41","canal":"WHATSAPP","descricao":"Pediu catálogo de notebooks"}]}
+
+==================================================================
+5. Vendas registra um pedido (entidade não compartilhada: filtrada pelo integrador)
+==================================================================
+20:08:50.708 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): CREATE Pedido#1 (origem VENDAS, evento 68745c79-73f7-451f-bcae-6d9926bed02d)
+[VENDAS] Pedido criado: Pedido{id=1, cliente=1, descricao='Notebook', valor=4599,90, data=2026-12-01}
+
+==================================================================
+6. CRM inativa o João
+==================================================================
+20:08:54.422 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): UPDATE Contato#6b0f537135fa1d4da2a0051c (origem CRM, evento 3c7e8041-2db7-48a1-97ad-90f1a9c41edf)
+[CRM] Contato atualizado: Contato{id=6b0f537135fa1d4da2a0051c, nome=João Pedro / Lima, documento=11144477735, nascimento=1985-07-02, emails=[joao@exemplo.com], telefones=[+556232011234], status=INATIVO, interacoes=0}
+[VENDAS] 2 cliente(s) na tabela 'clientes' (SQLite):
+  Cliente{id=1, nome='Maria Clara Souza', cpf=529.982.247-25, nascimento=15/03/1990, email=maria.souza@exemplo.com, telefone=(62) 98888-1111, ativo=true}
+  Cliente{id=2, nome='João Pedro Lima', cpf=111.444.777-35, nascimento=02/07/1985, email=joao@exemplo.com, telefone=(62) 3201-1234, ativo=false}
+
+==================================================================
+7. Vendas cadastra cliente com CPF inválido (vai para o Dead Letter Channel)
+==================================================================
+20:09:00.315 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): CREATE Cliente#3 (origem VENDAS, evento dcf63688-28fc-4768-9f82-f0790127447d)
+[VENDAS] Cliente criado: Cliente{id=3, nome='Fulano de Tal', cpf=123, nascimento=01/01/2000, email=fulano@exemplo.com, telefone=(62) 90000-0000, ativo=true}
+[INTEGRADOR] 1 mensagem(ns) na lista Redis 'crud-eventos:dlq':
+  {"registradoEm":"2026-12-01T23:09:00.322495300Z","erro":"DadosInvalidosException: CPF inválido: 123","rota":"vendas-para-crm-upsert","mensagemOriginal":"{\"idEvento\":\"dcf63688-28fc-4768-9f82-f0790127447d\",\"origem\":\"VENDAS\",\"entidade\":\"Cliente\",\"operacao\":\"CREATE\",\"idOrigem\":\"3\",\"dados\":{\"id\":3,\"nomeCompleto\":\"Fulano de Tal\",\"cpf\":\"123\",\"dataNascimento\":\"01/01/2000\",\"email\":\"fulano@exemplo.com\",\"telefone\":\"(62) 90000-0000\",\"ativo\":true},\"timestamp\":\"2026-12-01T23:08:59.792882400Z\"}"}
+
+==================================================================
+8. CRM exclui o João (exclusão propagada ao Vendas)
+==================================================================
+20:09:05.540 INFO  [PublicadorRedis] Evento publicado em 'crud-eventos' (1 assinante(s)): DELETE Contato#6b0f537135fa1d4da2a0051c (origem CRM, evento c366c2ce-ec22-4cdb-8b60-a9982527da8a)
+[CRM] Contato excluído: Contato{id=6b0f537135fa1d4da2a0051c, nome=João Pedro / Lima, documento=11144477735, nascimento=1985-07-02, emails=[joao@exemplo.com], telefones=[+556232011234], status=INATIVO, interacoes=0}
+[VENDAS] 2 cliente(s) na tabela 'clientes' (SQLite):
+  Cliente{id=1, nome='Maria Clara Souza', cpf=529.982.247-25, nascimento=15/03/1990, email=maria.souza@exemplo.com, telefone=(62) 98888-1111, ativo=true}
+  Cliente{id=3, nome='Fulano de Tal', cpf=123, nascimento=01/01/2000, email=fulano@exemplo.com, telefone=(62) 90000-0000, ativo=true}
+
+==================================================================
+9. Estado final do integrador: modelo canônico e mapeamento de identificadores
+==================================================================
+[INTEGRADOR] Modelo canônico (tabela cliente_canonico):
+  ClienteCanonico{idCanonico=75dc730f-9fc0-428a-922d-dd4a95d8a1f0, prenome='Maria', sobrenome='Clara Souza', cpf=52998224725, dataNascimento=1990-03-15, email=maria.souza@exemplo.com, telefone=+5562988881111, ativo=true}
+[INTEGRADOR] Mapeamento de identificadores (tabela mapeamento_id):
+  MapeamentoId{idCanonico=75dc730f-9fc0-428a-922d-dd4a95d8a1f0, idVendas=1, idCrm=6b0f536876bbf972849dd2bb, ultimaAtualizacao=2026-12-01T23:08:45.806013200Z, origem=VENDAS}

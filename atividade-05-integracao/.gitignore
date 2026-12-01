@@ -1,0 +1,18 @@
+# build
+target/
+
+# bancos SQLite e dados gerados na execução
+dados/
+*.db
+*.sqlite
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# logs
+*.log

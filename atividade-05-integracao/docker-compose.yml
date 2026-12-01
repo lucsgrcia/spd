@@ -1,0 +1,21 @@
+# Infraestrutura da integração: canal de eventos (Redis) e banco documental do CRM (MongoDB).
+# O banco relacional do Sistema de Vendas é um arquivo SQLite e não precisa de container.
+#
+#   docker compose up -d
+#
+# Sem Docker? Use a infraestrutura embarcada:  mvn -pl integrador exec:java@infra
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-dados:/data/db
+
+volumes:
+  mongo-dados:
