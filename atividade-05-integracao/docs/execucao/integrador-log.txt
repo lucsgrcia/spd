@@ -1,0 +1,39 @@
+20:07:56.184 INFO  [IntegradorApp] Iniciando integrador: redis=redis://localhost:6379, canal=crud-eventos, mongo=mongodb://localhost:27017/crm, vendas=dados/vendas.db, canonico=dados/integrador.db
+20:07:57.421 INFO  [AbstractCamelContext] Apache Camel 4.18.6 (integrador) is starting
+20:07:57.435 INFO  [AbstractCamelContext] Routes startup (total:11)
+20:07:57.435 INFO  [AbstractCamelContext]     Started entrada-redis (seda://eventos-recebidos)
+20:07:57.435 INFO  [AbstractCamelContext]     Started recepcao (direct://recepcao)
+20:07:57.435 INFO  [AbstractCamelContext]     Started receptor-idempotente (direct://deduplicacao)
+20:07:57.435 INFO  [AbstractCamelContext]     Started roteador-por-conteudo (direct://roteador)
+20:07:57.435 INFO  [AbstractCamelContext]     Started vendas-para-crm (direct://vendas-para-crm)
+20:07:57.435 INFO  [AbstractCamelContext]     Started vendas-para-crm-upsert (direct://vendas-para-crm-upsert)
+20:07:57.435 INFO  [AbstractCamelContext]     Started vendas-para-crm-exclusao (direct://vendas-para-crm-exclusao)
+20:07:57.435 INFO  [AbstractCamelContext]     Started crm-para-vendas (direct://crm-para-vendas)
+20:07:57.435 INFO  [AbstractCamelContext]     Started crm-para-vendas-upsert (direct://crm-para-vendas-upsert)
+20:07:57.435 INFO  [AbstractCamelContext]     Started crm-para-vendas-exclusao (direct://crm-para-vendas-exclusao)
+20:07:57.435 INFO  [AbstractCamelContext]     Started dead-letter-channel (direct://dead-letter)
+20:07:57.435 INFO  [AbstractCamelContext] Apache Camel 4.18.6 (integrador) started in 13ms (build:0ms init:0ms start:13ms)
+20:07:57.824 INFO  [AssinanteRedis] Assinando o canal Redis 'crud-eventos'
+20:07:57.824 INFO  [IntegradorApp] Integrador pronto. Aguardando eventos (Ctrl+C para encerrar)...
+20:08:24.734 INFO  [recepcao] [RECEBIDO] CREATE Cliente#1 de VENDAS (evento e334572c-7cab-4f3f-a6d1-ba89e9454711)
+20:08:24.788 INFO  [AdaptadorCrm] [CRM] contato criado: Contato{id=6b0f536876bbf972849dd2bb, nome=Maria / Clara Souza, documento=52998224725, nascimento=1990-03-15, emails=[maria@exemplo.com], telefones=[+5562998765432], status=ATIVO, interacoes=0}
+20:08:24.808 INFO  [vendas-para-crm-upsert] [SINCRONIZADO] CREATE VENDAS#1 -> CRM#6b0f536876bbf972849dd2bb (canônico 75dc730f-9fc0-428a-922d-dd4a95d8a1f0)
+20:08:33.936 INFO  [recepcao] [RECEBIDO] CREATE Contato#6b0f537135fa1d4da2a0051c de CRM (evento e1611c6d-6a79-45ee-88ef-350a2c7283fe)
+20:08:33.944 INFO  [AdaptadorVendas] [VENDAS] cliente criado: Cliente{id=2, nome='João Pedro Lima', cpf=111.444.777-35, nascimento=02/07/1985, email=joao@exemplo.com, telefone=(62) 3201-1234, ativo=true}
+20:08:33.949 INFO  [crm-para-vendas-upsert] [SINCRONIZADO] CREATE CRM#6b0f537135fa1d4da2a0051c -> VENDAS#2 (canônico 584f4481-f68c-4c38-9b60-6d05f1c368a3)
+20:08:42.002 INFO  [recepcao] [RECEBIDO] UPDATE Contato#6b0f536876bbf972849dd2bb de CRM (evento fa2c0a50-064e-4355-aff7-450e451ad8dd)
+20:08:42.004 INFO  [crm-para-vendas-upsert] [SEM ALTERACAO] dados compartilhados de CRM#6b0f536876bbf972849dd2bb não mudaram; nada a enviar
+20:08:45.793 INFO  [recepcao] [RECEBIDO] UPDATE Cliente#1 de VENDAS (evento 79aff117-b11e-4fef-aeb9-35f0d0bf48b8)
+20:08:45.806 INFO  [AdaptadorCrm] [CRM] contato atualizado: Contato{id=6b0f536876bbf972849dd2bb, nome=Maria / Clara Souza, documento=52998224725, nascimento=1990-03-15, emails=[maria.souza@exemplo.com], telefones=[+5562988881111], status=ATIVO, interacoes=1}
+20:08:45.819 INFO  [vendas-para-crm-upsert] [SINCRONIZADO] UPDATE VENDAS#1 -> CRM#6b0f536876bbf972849dd2bb (canônico 75dc730f-9fc0-428a-922d-dd4a95d8a1f0)
+20:08:50.709 INFO  [recepcao] [RECEBIDO] CREATE Pedido#1 de VENDAS (evento 68745c79-73f7-451f-bcae-6d9926bed02d)
+20:08:50.709 INFO  [recepcao] [FILTRADO] Pedido não pertence ao modelo canônico; evento descartado
+20:08:54.422 INFO  [recepcao] [RECEBIDO] UPDATE Contato#6b0f537135fa1d4da2a0051c de CRM (evento 3c7e8041-2db7-48a1-97ad-90f1a9c41edf)
+20:08:54.430 INFO  [AdaptadorVendas] [VENDAS] cliente atualizado: Cliente{id=2, nome='João Pedro Lima', cpf=111.444.777-35, nascimento=02/07/1985, email=joao@exemplo.com, telefone=(62) 3201-1234, ativo=false}
+20:08:54.437 INFO  [crm-para-vendas-upsert] [SINCRONIZADO] UPDATE CRM#6b0f537135fa1d4da2a0051c -> VENDAS#2 (canônico 584f4481-f68c-4c38-9b60-6d05f1c368a3)
+20:09:00.314 INFO  [recepcao] [RECEBIDO] CREATE Cliente#3 de VENDAS (evento dcf63688-28fc-4768-9f82-f0790127447d)
+20:09:00.322 WARN  [vendas-para-crm-upsert] [INVALIDA] CPF inválido: 123
+20:09:00.322 ERROR [dead-letter-channel] [DLQ] mensagem desviada para o Dead Letter Channel: CPF inválido: 123
+20:09:05.540 INFO  [recepcao] [RECEBIDO] DELETE Contato#6b0f537135fa1d4da2a0051c de CRM (evento c366c2ce-ec22-4cdb-8b60-a9982527da8a)
+20:09:05.546 INFO  [AdaptadorVendas] [VENDAS] cliente excluído: Cliente{id=2, nome='João Pedro Lima', cpf=111.444.777-35, nascimento=02/07/1985, email=joao@exemplo.com, telefone=(62) 3201-1234, ativo=false}
+20:09:05.550 INFO  [crm-para-vendas-exclusao] [SINCRONIZADO] DELETE CRM#6b0f537135fa1d4da2a0051c -> VENDAS#2
